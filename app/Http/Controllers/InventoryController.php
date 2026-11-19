@@ -791,6 +791,7 @@ class InventoryController extends Controller
             'medicine' => Medicine::with('unit')->findOrFail((int) $data['medicine_id']),
             'location' => Location::findOrFail((int) $data['location_id']),
             'filters' => $data,
+            'clinicName' => SystemSetting::value('clinic_report_name', config('clinic.name')),
         ]);
     }
 

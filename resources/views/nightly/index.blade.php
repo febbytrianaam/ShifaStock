@@ -1,4 +1,4 @@
-<x-layouts.app title="Pengecekan Stok Malam" :hide-description="true">
+<x-layouts.app title="Pemeriksaan Stok Harian" :hide-description="true">
     <x-page-tabs :links="[
         ['route' => 'preview.nightly', 'label' => 'Harian', 'can' => 'view-nightly-checks', 'active' => ['preview.nightly', 'nightly.show']],
         ['route' => 'preview.opname', 'label' => 'Opname Periodik', 'can' => 'view-opname'],

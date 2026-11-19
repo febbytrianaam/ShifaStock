@@ -270,6 +270,17 @@
                             'perlu_revisi' => 'Perlu Revisi',
                             default => 'Belum Diverifikasi',
                         };
+                        $auditLabel = match ($audit?->action) {
+                            'created' => 'Dibuat',
+                            'updated' => 'Diperbarui',
+                            'verified' => 'Diverifikasi',
+                            'activated' => 'Diaktifkan',
+                            'deactivated' => 'Dinonaktifkan',
+                            'imported' => 'Diimpor',
+                            'import_review_satuan_created' => 'Dibuat dari impor satuan',
+                            'import_review_satuan_updated' => 'Diperbarui dari impor satuan',
+                            default => ucfirst(str_replace('_', ' ', (string) $audit?->action)),
+                        };
                     @endphp
                     <tr wire:key="medicine-{{ $medicine->id }}" class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2.5 px-4 py-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] xl:table-row xl:p-0">
                         <td class="col-span-2 block min-w-0 sm:col-span-1 xl:table-cell xl:px-4 xl:py-3 xl:align-top">
@@ -318,7 +329,7 @@
                         </td>
                         <td class="col-span-2 block min-w-0 text-xs text-slate-500 sm:col-span-3 xl:table-cell xl:px-4 xl:py-3 xl:align-top">
                             @if($audit)
-                                <span class="font-bold text-slate-700">{{ ucfirst(str_replace('_', ' ', $audit->action)) }}</span>
+                                <span class="font-bold text-slate-700">{{ $auditLabel }}</span>
                                 <span class="xl:block"><span class="xl:hidden">· </span>{{ $audit->user?->name ?: 'Sistem' }}</span>
                                 <span class="tabular-nums xl:block"><span class="xl:hidden">· </span>{{ $audit->created_at?->format('d/m/Y H:i') }}</span>
                             @else

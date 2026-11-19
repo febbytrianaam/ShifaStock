@@ -5,10 +5,14 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Models\Location;
 use App\Models\Medicine;
+use App\Models\MedicineAudit;
 use App\Models\StockBalance;
+use App\Models\SystemSetting;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Permissions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InventoryUsabilityTest extends TestCase
@@ -50,5 +54,38 @@ class InventoryUsabilityTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('stock_balances', ['medicine_id' => $medicine->id, 'quantity' => 8]);
+    }
+
+    public function test_printed_stock_card_uses_the_clinic_name_from_system_settings(): void
+    {
+        $user = User::factory()->create(['role' => Role::Pharmacy]);
+        $unit = Unit::create(['name' => 'Tablet']);
+        $location = Location::create(['code' => 'GDG', 'name' => 'Gudang', 'is_active' => true]);
+        $medicine = Medicine::create(['code' => 'UX-3', 'name' => 'Obat UX', 'dosage_form' => 'Tablet', 'unit_id' => $unit->id, 'is_active' => true]);
+        SystemSetting::put('clinic_report_name', 'Klinik Uji Cetak');
+
+        $this->actingAs($user)->get(route('stock-card.print', ['medicine_id' => $medicine->id, 'location_id' => $location->id,
+            'start' => now()->toDateString(), 'end' => now()->toDateString()]))
+            ->assertOk()->assertSee('<h1>Klinik Uji Cetak</h1>', false)->assertDontSee('SHIFA MEDIKA');
+    }
+
+    public function test_report_history_link_follows_the_history_permission(): void
+    {
+        $user = User::factory()->create(['role' => Role::Pharmacy]);
+        $this->actingAs($user)->get('/laporan')->assertOk()->assertSee('Riwayat pemeriksaan');
+
+        DB::table('role_permissions')->updateOrInsert(['role' => Role::Pharmacy->value, 'permission' => Permissions::VIEW_NIGHTLY_HISTORY],
+            ['allowed' => false, 'updated_at' => now(), 'created_at' => now()]);
+        $this->get('/laporan')->assertOk()->assertDontSee('Riwayat pemeriksaan');
+    }
+
+    public function test_medicine_list_shows_the_latest_audit_in_indonesian(): void
+    {
+        $user = User::factory()->create(['role' => Role::Pharmacist]);
+        $unit = Unit::create(['name' => 'Tablet']);
+        $medicine = Medicine::create(['code' => 'UX-4', 'name' => 'Obat UX', 'dosage_form' => 'Tablet', 'unit_id' => $unit->id, 'is_active' => true]);
+        MedicineAudit::create(['medicine_id' => $medicine->id, 'user_id' => $user->id, 'action' => 'activated']);
+
+        $this->actingAs($user)->get(route('medicines.index'))->assertOk()->assertSee('Diaktifkan')->assertDontSee('Activated');
     }
 }

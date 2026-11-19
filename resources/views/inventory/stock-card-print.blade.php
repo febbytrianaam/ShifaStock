@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kartu Stok {{ $medicine->name }} - Klinik Shifa Medika</title>
+    <title>Kartu Stok {{ $medicine->name }} - {{ $clinicName }}</title>
     <style>
         @page { size: A4 portrait; margin: 8mm; }
         * { box-sizing: border-box; }
@@ -13,7 +13,7 @@
         .sheet { width: 194mm; min-height: 281mm; margin: 0 auto 16px; background: #fff; border: 1.2px solid #111827; padding: 7mm; }
         .clinic { display: grid; grid-template-columns: 24mm 1fr 24mm; align-items: center; gap: 4mm; border-bottom: 1.4px solid #111827; padding-bottom: 4mm; text-align: center; }
         .clinic img { max-height: 18mm; max-width: 24mm; object-fit: contain; }
-        .clinic h1 { margin: 0; font-size: 20px; letter-spacing: .7px; line-height: 1; }
+        .clinic h1 { margin: 0; font-size: 20px; letter-spacing: .7px; line-height: 1; text-transform: uppercase; }
         .clinic h2 { margin: 0 0 1.5mm; font-size: 11px; letter-spacing: .45px; line-height: 1.25; }
         .clinic p { margin: 1mm 0 0; font-size: 8px; line-height: 1.25; }
         .clinic-spacer { width: 24mm; }
@@ -53,9 +53,11 @@
             <img src="{{ asset('images/shifa-medika.png') }}" alt="Logo Klinik Shifa Medika">
             <div>
                 <h2>KLINIK PRATAMA RAWAT JALAN 24 JAM</h2>
-                <h1>SHIFA MEDIKA</h1>
+                <h1>{{ $clinicName }}</h1>
                 <p>{{ config('clinic.address') }}</p>
-                <p>Telp. (0267) 8760357</p>
+                @if(config('clinic.phone'))
+                    <p>Telp. {{ config('clinic.phone') }}</p>
+                @endif
             </div>
             <div class="clinic-spacer" aria-hidden="true"></div>
         </header>

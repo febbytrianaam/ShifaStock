@@ -5,7 +5,7 @@
     ]" />
 
     @php
-        $typeLabels = ['opening_balance'=>'Stok Awal','receipt'=>'Penerimaan','transfer'=>'Transfer','issue'=>'Pengeluaran','physical_count'=>'Penyesuaian Fisik','stock_opname_adjustment'=>'Opname','supplier_return'=>'Retur PBF','special_adjustment'=>'Kondisi Khusus','reversal'=>'Reversal'];
+        $typeLabels = ['opening_balance'=>'Stok Awal','receipt'=>'Penerimaan','transfer'=>'Transfer','issue'=>'Pengeluaran','physical_count'=>'Hitung Fisik','stock_opname_adjustment'=>'Opname','supplier_return'=>'Retur PBF','special_adjustment'=>'Kondisi Khusus','reversal'=>'Reversal'];
         $typeBadges = ['opening_balance' => 'badge-muted', 'receipt' => 'badge-ok', 'transfer' => 'badge-brand', 'issue' => 'badge-warn', 'physical_count' => 'badge-indigo',
             'stock_opname_adjustment' => 'badge-indigo', 'supplier_return' => 'badge-danger', 'special_adjustment' => 'badge-danger', 'reversal' => 'badge-muted'];
         $periodLabel = \Illuminate\Support\Carbon::parse($filters['start'])->format('d/m/Y').' – '.\Illuminate\Support\Carbon::parse($filters['end'])->format('d/m/Y');
@@ -86,7 +86,9 @@
     <div class="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <x-ui.section id="stok-saat-ini" title="Stok Saat Ini per Lokasi" icon="box" tone="teal" flush class="scroll-mt-20" :meta="\App\Support\Quantity::format($balances->count()).' baris'">
             <x-slot:actions>
-                <a class="link text-xs" href="{{ route('nightly.history') }}">Riwayat pemeriksaan →</a>
+                @can('view-nightly-history')
+                    <a class="link text-xs" href="{{ route('nightly.history') }}">Riwayat pemeriksaan →</a>
+                @endcan
             </x-slot:actions>
             <div class="{{ $scroll }}">
                 <table class="w-full whitespace-nowrap text-left text-[13px]">
